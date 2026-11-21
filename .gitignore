@@ -1,0 +1,10 @@
+/Fluo-N2DH-GOWT1/
+/outputs/
+/.venv/
+/.ipynb_checkpoints/
+__pycache__/
+*.py[cod]
+*.tif
+*.tiff
+*.zip
+/*.docx
