@@ -8,7 +8,7 @@ Sayısal Görüntü İşleme ara sınav projesi. Amaç, floresan mikroskop gör�
 2. Python 3.12 ortamında `python -m pip install -r requirements.txt` çalıştır.
 3. `python -m jupyterlab main.ipynb` komutuyla notebook'u açıp hücreleri sırasıyla çalıştır.
 
-Kareleri seçen kodu tek başına çalıştırmak için `python frame_selection.py` kullanılabilir. Seçim seed'i **11032**. Sekans 01'den 10 geliştirme ve 5 doğrulama karesi, Sekans 02'den üç ardışık beşli test bloğu seçildi. Beş karelik boşluk, iki uç kare arasında kalan beş kare olarak uygulandı.
+Kareleri seçen kodu tek başına çalıştırmak için `python frame_selection.py` kullanılabilir. Seed, öğrenci numarasının son beş hanesine 2026 eklenerek hesaplandı (`09006 + 2026 = 11032`). Sekans 01'den 10 geliştirme ve 5 doğrulama karesi, Sekans 02'den üç ardışık beşli test bloğu seçildi. Beş karelik boşluk, iki uç kare arasında kalan beş kare olarak uygulandı.
 
 ## Çıktılar
 
