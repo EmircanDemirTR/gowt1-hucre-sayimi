@@ -1,0 +1,5 @@
+experiment_id,intensity,filter,segmentation,morphology,connectivity,min_area_px,development_mae,development_bias
+E01,original,none,otsu,none,8,0,780.1,780.1
+E02,original,none,otsu,none,8,20,13.7,12.7
+E03,original,none,otsu,none,8,50,4.8,-2.6
+E04,original,none,otsu,none,8,100,7.3,-7.3

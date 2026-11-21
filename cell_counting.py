@@ -8,6 +8,8 @@ import numpy as np
 
 from frame_selection import SelectedFrame
 
+BASELINE_MIN_AREA = 50
+
 
 @dataclass(frozen=True)
 class BaselineResult:
@@ -41,8 +43,19 @@ def positive_ids(labels: np.ndarray) -> np.ndarray:
     return np.unique(labels[labels > 0])
 
 
-def otsu_baseline(image: np.ndarray) -> BaselineResult:
+def otsu_components(image: np.ndarray) -> BaselineResult:
     threshold, binary = cv2.threshold(image, 0, 255, cv2.THRESH_BINARY | cv2.THRESH_OTSU)
     mask = binary.astype(np.uint8, copy=False)
     number_of_labels, labels = cv2.connectedComponents(mask, connectivity=8)
     return BaselineResult(threshold, mask, labels, number_of_labels - 1)
+
+
+def otsu_baseline(image: np.ndarray) -> BaselineResult:
+    raw = otsu_components(image)
+    keep = np.bincount(raw.labels.ravel()) >= BASELINE_MIN_AREA
+    keep[0] = False
+    new_ids = np.cumsum(keep, dtype=np.int32)
+    new_ids[~keep] = 0
+    labels = new_ids[raw.labels]
+    mask = (labels > 0).astype(np.uint8) * 255
+    return BaselineResult(raw.threshold, mask, labels, int(keep.sum()))

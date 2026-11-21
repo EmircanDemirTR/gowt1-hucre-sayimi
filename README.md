@@ -14,7 +14,8 @@ Kareleri seçen kodu tek başına çalıştırmak için `python frame_selection.
 
 - `selected_frames.csv` — 30 karenin dosya adı, indeksi, grubu, test bloğu ve seed.
 - `reference_counts.csv` — geliştirme ve doğrulama için pozitif TRA kimliği sayıları.
-- `baseline_results.csv` — ham görüntüde Otsu ve 8 komşulukla bileşen sayımı, eşikler ve hatalar.
+- `experiments.csv` — geliştirme karelerindeki alan eşiği denemeleri. E01, alan filtresiz Otsu.
+- `baseline_results.csv` — Otsu, 8 komşuluk ve sabit 50 piksel² minimum alanla elde edilen sayımlar ve hatalar.
 - `outputs/` — histogramlar, referans kontrolleri ve baseline görselleri yerel olarak üretilir.
 
 Test referansları, nihai pipeline ve test tahminleri GitHub'a ayrı bir commit ile kaydedildikten sonra açılacak.

@@ -6,7 +6,7 @@ from unittest.mock import patch
 
 import numpy as np
 
-from cell_counting import otsu_baseline, positive_ids, read_development_reference
+from cell_counting import otsu_baseline, otsu_components, positive_ids, read_development_reference
 from frame_selection import (
     EXPECTED_FRAMES,
     SelectedFrame,
@@ -68,10 +68,20 @@ class CellCountingTests(unittest.TestCase):
         image[1:3, 1:3] = 2048
         image[3, 3] = 2048
         image[7:9, 7:9] = 2048
-        result = otsu_baseline(image)
+        result = otsu_components(image)
         self.assertEqual(result.count, 2)
         np.testing.assert_array_equal(result.mask > 0, image > 0)
         self.assertEqual(result.labels[2, 2], result.labels[3, 3])
+
+    def test_baseline_keeps_components_of_at_least_50_pixels(self):
+        image = np.zeros((18, 24), dtype=np.uint8)
+        image[1:8, 1:8] = 255  # 49 piksel
+        image[10:15, 12:22] = 255  # 50 piksel
+        result = otsu_baseline(image)
+        self.assertEqual(result.count, 1)
+        self.assertEqual(np.count_nonzero(result.mask), 50)
+        self.assertEqual(result.labels[1, 1], 0)
+        self.assertEqual(result.labels[10, 12], 1)
 
 
 if __name__ == "__main__":
