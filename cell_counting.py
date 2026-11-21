@@ -19,6 +19,15 @@ class BaselineResult:
     count: int
 
 
+@dataclass(frozen=True)
+class MarkerOverlap:
+    missed_ids: np.ndarray
+    split_ids: np.ndarray
+    unmatched_components: int
+    extra_split_links: int
+    merged_components: int
+
+
 def read_grayscale(path: Path) -> np.ndarray:
     # TIFF'i diskten bayt olarak okumak, Windows'ta Türkçe karakterli yolları da destekler.
     image = cv2.imdecode(np.fromfile(path, dtype=np.uint8), cv2.IMREAD_UNCHANGED)
@@ -41,6 +50,23 @@ def read_development_reference(
 
 def positive_ids(labels: np.ndarray) -> np.ndarray:
     return np.unique(labels[labels > 0])
+
+
+def marker_overlap(markers: np.ndarray, components: np.ndarray) -> MarkerOverlap:
+    """En az bir ortak pikseli olan (TRA işareti, bileşen) çiftlerini sayar."""
+    if markers.shape != components.shape:
+        raise ValueError("TRA işaretleri ve bileşenler aynı boyutta olmalı.")
+    shared = (markers > 0) & (components > 0)
+    pairs = np.unique(np.column_stack((markers[shared], components[shared])), axis=0)
+    matched_ids, components_per_marker = np.unique(pairs[:, 0], return_counts=True)
+    matched_components, markers_per_component = np.unique(pairs[:, 1], return_counts=True)
+    return MarkerOverlap(
+        missed_ids=np.setdiff1d(positive_ids(markers), matched_ids),
+        split_ids=matched_ids[components_per_marker > 1],
+        unmatched_components=len(positive_ids(components)) - len(matched_components),
+        extra_split_links=int((components_per_marker - 1).sum()),
+        merged_components=int(np.count_nonzero(markers_per_component > 1)),
+    )
 
 
 def otsu_components(image: np.ndarray) -> BaselineResult:

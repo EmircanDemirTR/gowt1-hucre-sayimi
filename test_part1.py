@@ -6,7 +6,8 @@ from unittest.mock import patch
 
 import numpy as np
 
-from cell_counting import otsu_baseline, otsu_components, positive_ids, read_development_reference
+from cell_counting import marker_overlap, otsu_baseline, otsu_components
+from cell_counting import positive_ids, read_development_reference
 from frame_selection import (
     EXPECTED_FRAMES,
     SelectedFrame,
@@ -55,6 +56,16 @@ class CellCountingTests(unittest.TestCase):
     def test_reference_counts_distinct_ids_even_when_they_touch(self):
         labels = np.array([[0, 8, 10], [8, 0, 10]], dtype=np.uint16)
         np.testing.assert_array_equal(positive_ids(labels), [8, 10])
+
+    def test_marker_overlap_counts_distinct_pairs(self):
+        markers = np.array([[1, 1, 1, 2, 2, 0, 5]])
+        components = np.array([[7, 7, 8, 8, 8, 9, 0]])
+        overlap = marker_overlap(markers, components)
+        np.testing.assert_array_equal(overlap.missed_ids, [5])
+        np.testing.assert_array_equal(overlap.split_ids, [1])
+        self.assertEqual(overlap.unmatched_components, 1)
+        self.assertEqual(overlap.extra_split_links, 1)
+        self.assertEqual(overlap.merged_components, 1)
 
     def test_test_reference_is_blocked_before_file_access(self):
         frame = SelectedFrame("test", "02", 0, "t000.tif", 1, 11032)
