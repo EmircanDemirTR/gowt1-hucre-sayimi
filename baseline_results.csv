@@ -1,0 +1,16 @@
+group,sequence,frame,reference_count,baseline_count,otsu_threshold,error,absolute_error,one_pixel_components,markers_missed_by_mask
+development,01,1,23,1049,35,1026,1026,613,4
+development,01,3,23,1079,35,1056,1056,648,5
+development,01,42,24,859,31,835,835,482,4
+development,01,45,24,748,30,724,724,418,5
+development,01,46,24,833,31,809,809,462,4
+development,01,47,25,800,31,775,775,419,5
+development,01,64,21,666,30,645,645,400,1
+development,01,66,21,608,30,587,587,378,1
+development,01,72,21,661,35,640,640,355,1
+development,01,89,21,725,37,704,704,399,1
+validation,01,9,23,1050,34,1027,1027,594,5
+validation,01,10,23,1080,34,1057,1057,647,4
+validation,01,30,24,930,30,906,906,516,4
+validation,01,57,21,733,30,712,712,423,1
+validation,01,81,20,720,35,700,700,401,1
