@@ -68,6 +68,8 @@ class PipelineTests(unittest.TestCase):
             scores[key] = dict(stage="threshold", development_mae=mae, development_rmse=mae,
                                detected_markers=found, split_markers=split, detection_rate=found / 227)
         self.assertEqual(shortlist_candidates(configs, scores), ["E03", "E04", "E05"])
+        with self.assertRaisesRegex(ValueError, "1 aday bulundu"):
+            shortlist_candidates(configs, scores, mae_tolerance=0.2)
 
 
 if __name__ == "__main__":

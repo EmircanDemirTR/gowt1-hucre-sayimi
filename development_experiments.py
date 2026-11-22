@@ -97,23 +97,41 @@ def fixed_threshold_sweep(samples: list[Sample], control: Pipeline) -> list[dict
     return rows
 
 
-def shortlist_candidates(pipelines: dict[str, Pipeline], summaries: dict[str, dict]) -> list[str]:
+def rank_candidate_groups(
+    pipelines: dict[str, Pipeline], summaries: dict[str, dict], *,
+    min_detection_rate: float, mae_tolerance: float,
+) -> list[str]:
+    """Duyarlılık analizi için her grubun uygun temsilcisini döndürür."""
     eligible = [key for key, row in summaries.items()
-                if row["stage"] != "negative_control" and row["detection_rate"] >= MIN_DETECTION_RATE]
-    best_mae = min((summaries[key]["development_mae"] for key in eligible), default=float("inf"))
+                if row["stage"] != "negative_control" and row["detection_rate"] >= min_detection_rate]
+    if not eligible:
+        return []
+    best_mae = min(summaries[key]["development_mae"] for key in eligible)
 
     def rank(key):
         row = summaries[key]
         return (-row["detected_markers"], row["split_markers"],
                 row["development_mae"], row["development_rmse"], key)
 
-    near_best = [key for key in eligible if summaries[key]["development_mae"] <= best_mae + MAE_TOLERANCE]
+    cutoff = round(best_mae + mae_tolerance, 4)
+    near_best = [key for key in eligible if summaries[key]["development_mae"] <= cutoff]
     # Bir yöntemin benzer morfoloji varyantları bütün aday yerlerini doldurmasın.
     representatives = {}
     for key in sorted(near_best, key=rank):
         config = pipelines[key]
         representatives.setdefault((config.intensity, config.segmentation), key)
-    return list(representatives.values())[:3]
+    return list(representatives.values())
+
+
+def shortlist_candidates(
+    pipelines: dict[str, Pipeline], summaries: dict[str, dict], *,
+    min_detection_rate: float = MIN_DETECTION_RATE, mae_tolerance: float = MAE_TOLERANCE,
+) -> list[str]:
+    candidates = rank_candidate_groups(pipelines, summaries,
+                                       min_detection_rate=min_detection_rate, mae_tolerance=mae_tolerance)
+    if len(candidates) < 3:
+        raise ValueError(f"Doğrulama için en az 3 aday gerekli. {len(candidates)} aday bulundu.")
+    return candidates[:3]
 
 
 def run_development(samples: list[Sample]) -> DevelopmentRun:
