@@ -1,0 +1,4 @@
+experiment_id,validation_mae,validation_rmse,mean_processing_ms,pipeline_steps,reference_markers,detected_markers,split_markers,selected
+E92,2.8000,3.4059,16.162,4,111,100,6,no
+E67,1.6000,1.8974,67.507,6,111,99,4,yes
+E29,4.4000,4.6043,55.697,4,111,97,12,no
