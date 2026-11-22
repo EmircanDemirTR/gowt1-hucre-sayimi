@@ -6,7 +6,7 @@ Sayısal Görüntü İşleme ara sınav projesi. Floresan mikroskop görüntüle
 
 1. [CTC eğitim arşivini](https://data.celltrackingchallenge.net/training-datasets/Fluo-N2DH-GOWT1.zip) açıp `Fluo-N2DH-GOWT1/` klasörünü `main.ipynb` ile aynı dizine yerleştir.
 2. Python 3.12 sanal ortamını etkinleştir ve `python -m pip install -r requirements.txt` çalıştır.
-3. `python -m jupyterlab` ile önce [main.ipynb](main.ipynb), sonra [development.ipynb](development.ipynb) dosyasındaki hücreleri çalıştır. İlki veri seçimi ve baseline, ikincisi geliştirme deneyleri için.
+3. `python -m jupyterlab` ile [main.ipynb](main.ipynb), [development.ipynb](development.ipynb) ve [validation.ipynb](validation.ipynb) sırasını izle. Son notebook beş doğrulama karesini karşılaştırır ve test tahminlerini kilitler.
 
 Kareleri seçen kodu tek başına çalıştırmak için `python frame_selection.py` kullanılabilir. Seed, öğrenci numarasının son beş hanesine 2026 eklenerek hesaplandı (`09006 + 2026 = 11032`). Sekans 01'den 10 geliştirme ve 5 doğrulama karesi, Sekans 02'den üç ardışık beşli test bloğu seçildi. Beş karelik boşluk, iki uç kare arasında kalan beş kare olarak uygulandı.
 
@@ -19,6 +19,9 @@ Kareleri seçen kodu tek başına çalıştırmak için `python frame_selection.
 - `development_results.csv` — her deney için 10 karenin sayımı ve TRA örtüşme sonuçları.
 - `fixed_threshold_sweep.csv` — Gaussian 5×5 sonrasında farklı maske üreten eşiklerin sayım hatası. En düşük MAE'ye 0,5 içinde kalan eşiklerde TRA örtüşmesi de ölçülür.
 - `candidate_pipelines.json` — geliştirme MAE'si ve TRA örtüşmesine göre belirlenen üç adayın ayarları.
+- `validation_results.csv` — üç adayın doğrulama MAE, RMSE ve işlem süreleriyle nihai seçim.
+- `final_pipeline.json` — seçilen yöntemin ve E03 baseline'ın kilitli ayarları, ilgili dosyaların SHA-256 özetleri.
+- `test_predictions_locked.csv` — 15 test karesinin iki yöntemle sayım tahminleri ve işlem süreleri.
 - `outputs/` — yerel görseller, baseline alan denemeleri ve ölçülen ortalama işlem süreleri.
 
 Test referansları, nihai pipeline ve test tahminleri GitHub'a ayrı bir commit ile kaydedildikten sonra açılacak.
