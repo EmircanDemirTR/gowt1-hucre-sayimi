@@ -1,0 +1,63 @@
+{
+  "seed": 11032,
+  "experiment_id": "E67",
+  "parameters": {
+    "intensity": "clahe",
+    "stretch_percentiles": [
+      1,
+      99.9
+    ],
+    "clahe_clip": 2.0,
+    "clahe_grid": [
+      8,
+      8
+    ],
+    "filter_name": "gaussian",
+    "filter_size": 5,
+    "segmentation": "adaptive",
+    "fixed_threshold": null,
+    "adaptive_block": 151,
+    "adaptive_c": -8,
+    "morphology": [
+      "closing"
+    ],
+    "morph_size": 5,
+    "min_area": 50,
+    "watershed_spacing": 0
+  },
+  "baseline_experiment_id": "E03",
+  "baseline_parameters": {
+    "intensity": "original",
+    "stretch_percentiles": [
+      1,
+      99.9
+    ],
+    "clahe_clip": 2.0,
+    "clahe_grid": [
+      8,
+      8
+    ],
+    "filter_name": "none",
+    "filter_size": 0,
+    "segmentation": "otsu",
+    "fixed_threshold": null,
+    "adaptive_block": 101,
+    "adaptive_c": -4,
+    "morphology": [],
+    "morph_size": 0,
+    "min_area": 50,
+    "watershed_spacing": 0
+  },
+  "opencv_threads": 2,
+  "source_sha256": {
+    "candidate_pipelines.json": "ebff666ddb9843c8ef6e46d434ac8fa1e622dd692790c3963254955a26d75b55",
+    "selected_frames.csv": "4eca14504c48f07473d17f05d6268384962172cde4c386b05606f484c8c951f7",
+    "validation_results.csv": "52fe2e315440ba0ec73265151d2b571acc9b74542945b8d193e6499a1a3aca41",
+    "requirements.txt": "ed28e9974131c8d3040f95553cc92fb264f759ea6e0129db0e776602ea24e837",
+    "validation.py": "bd94f30bc7611672ce076f057b581a21b0545292c8a775583554f1a7b5e1065d",
+    "pipelines.py": "6b7221818a8073dcf6bb54da98f06bc5e82632152d5e9c29856a30ee16e42e00",
+    "cell_counting.py": "202e62019bbe5b06eb207a7380ecb77a5325f0578cefa6e17767f73e8ce0eadb",
+    "frame_selection.py": "7c93afcfcd69e1a6f66f5a6a2ec28ad8cb536a8a8aca45b7f6ed6a61dcd5046a",
+    "development_experiments.py": "4360e5c090cd3d99c93ad3e75e06d6fae6e6c8847233b8c8203890b652daa8f0"
+  }
+}
