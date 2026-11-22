@@ -4,7 +4,7 @@ from dataclasses import replace
 import numpy as np
 
 from cell_counting import otsu_baseline
-from development_experiments import Sample, fixed_threshold_sweep, run_development
+from development_experiments import Sample, fixed_threshold_sweep, run_development, shortlist_candidates
 from frame_selection import SelectedFrame
 from pipelines import Pipeline, run_pipeline
 
@@ -52,6 +52,22 @@ class PipelineTests(unittest.TestCase):
         image = np.zeros((10, 10), dtype=np.uint8)
         with self.assertRaisesRegex(ValueError, "geliştirme kareleri"):
             run_development([Sample(frame, image, image, 0)])
+
+    def test_shortlist_favors_detection_among_close_count_errors(self):
+        rows = [
+            ("E01", "original", "otsu", 1.4, 155, 27),
+            ("E02", "original", "fixed", 1.6, 198, 18),
+            ("E03", "original", "fixed", 1.8, 203, 4),
+            ("E04", "clahe", "adaptive", 2.0, 200, 9),
+            ("E05", "original", "adaptive", 1.9, 198, 18),
+            ("E06", "stretch", "adaptive", 2.3, 220, 2),
+        ]
+        configs, scores = {}, {}
+        for key, intensity, method, mae, found, split in rows:
+            configs[key] = Pipeline(intensity=intensity, segmentation=method)
+            scores[key] = dict(stage="threshold", development_mae=mae, development_rmse=mae,
+                               detected_markers=found, split_markers=split, detection_rate=found / 227)
+        self.assertEqual(shortlist_candidates(configs, scores), ["E03", "E04", "E05"])
 
 
 if __name__ == "__main__":

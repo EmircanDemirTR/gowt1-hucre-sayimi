@@ -1,6 +1,7 @@
 """Klasik hücre sayımı adımları. Girdi, tek kanallı 8 bit bir görüntü."""
 
 from dataclasses import dataclass
+from time import perf_counter
 
 import cv2
 import numpy as np
@@ -115,3 +116,9 @@ def run_pipeline(image: np.ndarray, config: Pipeline) -> PipelineResult:
         labels = split_touching(labels, config.watershed_spacing)
         labels, count = keep_components(labels, config.min_area)
     return PipelineResult(processed, binary, cleaned, labels, count)
+
+
+def timed_pipeline(image: np.ndarray, config: Pipeline) -> tuple[PipelineResult, float]:
+    start = perf_counter()
+    result = run_pipeline(image, config)
+    return result, (perf_counter() - start) * 1_000

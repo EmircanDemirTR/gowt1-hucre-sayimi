@@ -10,7 +10,10 @@ import numpy as np
 
 from cell_counting import marker_overlap, positive_ids, read_development_reference, read_grayscale
 from frame_selection import DATA_DIR, SelectedFrame, select_frames, write_selection
-from pipelines import Pipeline, preprocess, run_pipeline
+from pipelines import Pipeline, preprocess, timed_pipeline
+
+MIN_DETECTION_RATE = 0.80
+MAE_TOLERANCE = 0.5
 
 
 @dataclass(frozen=True)
@@ -28,6 +31,7 @@ class DevelopmentRun:
     frames: list[dict]
     thresholds: list[dict]
     candidates: list[str]
+    timings: list[dict]
 
 
 def load_development(data_dir: Path = DATA_DIR) -> list[Sample]:
@@ -51,19 +55,22 @@ def error_metrics(errors) -> dict:
     }
 
 
-def measure_pipeline(samples: list[Sample], pipeline: Pipeline) -> list[dict]:
-    rows = []
+def measure_pipeline(samples: list[Sample], pipeline: Pipeline) -> tuple[list[dict], list[float]]:
+    rows, timings = [], []
     for sample in samples:
-        result = run_pipeline(sample.image, pipeline)
+        result, elapsed_ms = timed_pipeline(sample.image, pipeline)
+        timings.append(elapsed_ms)
         overlap = marker_overlap(sample.markers, result.labels)
+        missed = len(overlap.missed_ids)
         error = result.count - sample.reference_count
         rows.append(dict(frame=sample.frame.frame, filename=sample.frame.filename,
                          reference_count=sample.reference_count, predicted_count=result.count,
                          error=error, absolute_error=abs(error),
-                         missed_markers=len(overlap.missed_ids), split_markers=len(overlap.split_ids),
+                         detected_markers=sample.reference_count - missed,
+                         missed_markers=missed, split_markers=len(overlap.split_ids),
                          unmatched_components=overlap.unmatched_components,
                          merged_components=overlap.merged_components))
-    return rows
+    return rows, timings
 
 
 def fixed_threshold_sweep(samples: list[Sample], control: Pipeline) -> list[dict]:
@@ -79,29 +86,62 @@ def fixed_threshold_sweep(samples: list[Sample], control: Pipeline) -> list[dict
             areas = np.bincount(labels.ravel())[1:]
             errors.append(int(np.count_nonzero(areas >= control.min_area)) - sample.reference_count)
         rows.append(dict(threshold=int(threshold), **error_metrics(errors)))
+    best_mae = min(row["mae"] for row in rows)
+    for row in rows:
+        row.update(detected_markers=None, split_markers=None)
+        if row["mae"] <= best_mae + MAE_TOLERANCE:
+            config = replace(control, segmentation="fixed", fixed_threshold=row["threshold"])
+            details, _ = measure_pipeline(samples, config)
+            for field in ("detected_markers", "split_markers"):
+                row[field] = sum(detail[field] for detail in details)
     return rows
+
+
+def shortlist_candidates(pipelines: dict[str, Pipeline], summaries: dict[str, dict]) -> list[str]:
+    eligible = [key for key, row in summaries.items()
+                if row["stage"] != "negative_control" and row["detection_rate"] >= MIN_DETECTION_RATE]
+    best_mae = min((summaries[key]["development_mae"] for key in eligible), default=float("inf"))
+
+    def rank(key):
+        row = summaries[key]
+        return (-row["detected_markers"], row["split_markers"],
+                row["development_mae"], row["development_rmse"], key)
+
+    near_best = [key for key in eligible if summaries[key]["development_mae"] <= best_mae + MAE_TOLERANCE]
+    # Bir yöntemin benzer morfoloji varyantları bütün aday yerlerini doldurmasın.
+    representatives = {}
+    for key in sorted(near_best, key=rank):
+        config = pipelines[key]
+        representatives.setdefault((config.intensity, config.segmentation), key)
+    return list(representatives.values())[:3]
 
 
 def run_development(samples: list[Sample]) -> DevelopmentRun:
     if not samples or any((s.frame.group, s.frame.sequence) != ("development", "01") for s in samples):
         raise ValueError("Yöntem seçimi için Sekans 01 geliştirme kareleri gerekli.")
-    pipelines, summaries, frame_rows = {}, {}, []
-    overlap_fields = ("missed_markers", "split_markers", "unmatched_components", "merged_components")
+    pipelines, summaries, frame_rows, timings = {}, {}, [], []
+    overlap_fields = ("detected_markers", "missed_markers", "split_markers",
+                      "unmatched_components", "merged_components")
+    reference_markers = sum(sample.reference_count for sample in samples)
 
     def add(stage, control_id, config):
         experiment_id = f"E{len(pipelines) + 1:02d}"
-        rows = measure_pipeline(samples, config)
+        rows, durations = measure_pipeline(samples, config)
         metrics = error_metrics([row["error"] for row in rows])
+        overlap = {key: sum(row[key] for row in rows) for key in overlap_fields}
         summaries[experiment_id] = dict(
             experiment_id=experiment_id, stage=stage, control_id=control_id,
             intensity=config.intensity, filter=config.filter_name, segmentation=config.segmentation,
             morphology=" > ".join(config.morphology) or "none", connectivity=8,
             min_area_px=config.min_area, parameters=json.dumps(asdict(config), separators=(",", ":")),
             **{f"development_{key}": value for key, value in metrics.items()},
-            **{key: sum(row[key] for row in rows) for key in overlap_fields},
+            reference_markers=reference_markers,
+            detection_rate=round(overlap["detected_markers"] / reference_markers, 6) if reference_markers else 0.0,
+            **overlap,
         )
         pipelines[experiment_id] = config
         frame_rows.extend(dict(experiment_id=experiment_id, **row) for row in rows)
+        timings.append(dict(experiment_id=experiment_id, mean_processing_ms=round(float(np.mean(durations)), 3)))
         return experiment_id
 
     def rank(experiment_id):
@@ -126,7 +166,11 @@ def run_development(samples: list[Sample]) -> DevelopmentRun:
 
     gaussian_control = preprocessing["original", "gaussian", 5]
     thresholds = fixed_threshold_sweep(samples, pipelines[gaussian_control])
-    best_threshold = min(thresholds, key=lambda row: (row["mae"], row["rmse"], abs(row["bias"]), row["threshold"]))
+    minimum_mae = min(row["mae"] for row in thresholds)
+    best_threshold = min(
+        (row for row in thresholds if row["mae"] == minimum_mae),
+        key=lambda row: (-row["detected_markers"], row["split_markers"], row["rmse"], row["threshold"]),
+    )
     fixed = add("threshold", gaussian_control, replace(
         pipelines[gaussian_control], segmentation="fixed", fixed_threshold=best_threshold["threshold"]))
 
@@ -140,7 +184,6 @@ def run_development(samples: list[Sample]) -> DevelopmentRun:
             config = replace(pipelines[otsu], segmentation="adaptive", adaptive_block=block, adaptive_c=c)
             adaptive[intensity, block, c] = add("threshold", control, config)
 
-    families = ("otsu", "fixed", "adaptive")
     best_otsu = min((key for key in preprocessing.values() if pipelines[key].filter_name != "none"), key=rank)
     starting_points = (best_otsu, fixed, min(adaptive.values(), key=rank))
     separation_controls = []
@@ -161,20 +204,39 @@ def run_development(samples: list[Sample]) -> DevelopmentRun:
     # Aynı ön plan maskesinde en çok birleşen TRA işareti olan ayarı da incele.
     most_merged = min(pipelines, key=lambda key: (-summaries[key]["merged_components"], rank(key)))
     for control in dict.fromkeys([*separation_controls, most_merged]):
+        stage = "negative_control" if control == most_merged and control not in separation_controls else "separation"
         for spacing in (24, 30):
-            add("separation", control, replace(pipelines[control], watershed_spacing=spacing))
+            add(stage, control, replace(pipelines[control], watershed_spacing=spacing))
 
-    candidates = [min((key for key, config in pipelines.items()
-                       if config.segmentation == family and config.filter_name != "none"), key=rank)
-                  for family in families]
-    return DevelopmentRun(pipelines, summaries, frame_rows, thresholds, candidates)
+    for block, c, parent_block, parent_c in (
+        (151, -10, 151, -8), (151, -12, 151, -10),
+        (201, -8, 151, -8), (251, -8, 201, -8), (201, -10, 201, -8),
+    ):
+        control = adaptive["clahe", parent_block, parent_c]
+        config = replace(pipelines[control], adaptive_block=block, adaptive_c=c)
+        adaptive["clahe", block, c] = add("adaptive_extension", control, config)
+
+    for control in (fixed, "E45", "E47"):
+        for area in (100, 200, 300):
+            add("area_after_preprocessing", control, replace(pipelines[control], min_area=area))
+
+    for row in thresholds:
+        threshold = row["threshold"]
+        if row["detected_markers"] is not None and threshold != best_threshold["threshold"]:
+            add("fixed_shortlist", fixed, replace(pipelines[fixed], fixed_threshold=threshold))
+
+    candidates = shortlist_candidates(pipelines, summaries)
+    return DevelopmentRun(pipelines, summaries, frame_rows, thresholds, candidates, timings)
 
 
 def write_results(run: DevelopmentRun) -> None:
+    outputs = Path("outputs")
+    outputs.mkdir(exist_ok=True)
     files = {
         "experiments.csv": list(run.summary.values()),
         "development_results.csv": run.frames,
         "fixed_threshold_sweep.csv": run.thresholds,
+        outputs / "development_timings.csv": run.timings,
     }
     for filename, rows in files.items():
         with Path(filename).open("w", encoding="utf-8", newline="") as file:
