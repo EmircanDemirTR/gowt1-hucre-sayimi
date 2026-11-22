@@ -15,11 +15,11 @@ Kareleri seçen kodu tek başına çalıştırmak için `python frame_selection.
 - `selected_frames.csv` — 30 karenin dosya adı, indeksi, grubu, test bloğu ve seed.
 - `reference_counts.csv` — geliştirme ve doğrulama için pozitif TRA kimliği sayıları.
 - `baseline_results.csv` — Otsu, 8 komşuluk ve sabit 50 piksel² minimum alanla elde edilen sayımlar, kaçan ve bölünen TRA işaretleri ile işaretsiz bileşen sayıları.
-- `experiments.csv` — alan, yoğunluk, filtre, eşikleme ve morfoloji deneyleri. Her satırda ayarlar, kontrol deneyi ve geliştirme metrikleri var.
+- `experiments.csv` — alan, yoğunluk, filtre, eşikleme ve morfoloji deneyleri. Her satırda ayarlar, kontrol deneyi, sayım hatası ve bulunan TRA işareti sayısı var.
 - `development_results.csv` — her deney için 10 karenin sayımı ve TRA örtüşme sonuçları.
-- `fixed_threshold_sweep.csv` — Gaussian 5×5 sonrasında farklı maske üreten sabit eşik adaylarının sonuçları.
-- `candidate_pipelines.json` — doğrulamaya girecek üç adayın ayarları.
-- `outputs/` — yerelde üretilen görüntüler, histogramlar ve baseline alan denemelerinin kısa tablosu.
+- `fixed_threshold_sweep.csv` — Gaussian 5×5 sonrasında farklı maske üreten eşiklerin sayım hatası. En düşük MAE'ye 0,5 içinde kalan eşiklerde TRA örtüşmesi de ölçülür.
+- `candidate_pipelines.json` — geliştirme MAE'si ve TRA örtüşmesine göre belirlenen üç adayın ayarları.
+- `outputs/` — yerel görseller, baseline alan denemeleri ve ölçülen ortalama işlem süreleri.
 
 Test referansları, nihai pipeline ve test tahminleri GitHub'a ayrı bir commit ile kaydedildikten sonra açılacak.
 
