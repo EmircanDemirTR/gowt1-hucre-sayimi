@@ -39,7 +39,8 @@ def verify_test_lock(data_dir: Path = DATA_DIR) -> tuple[dict, list[dict]]:
     rows = list(reader)
     frames = [frame for frame in select_frames(data_dir) if frame.group == "test"]
     expected_frames = [(f.sequence, str(f.frame), f.filename, str(f.test_block)) for f in frames]
-    if len(rows) != 15 or [tuple(r[key] for key in PREDICTION_FIELDS[:4]) for r in rows] != expected_frames:
+    actual_frames = [tuple(row[key] for key in PREDICTION_FIELDS[:4]) for row in rows]
+    if actual_frames != expected_frames:
         raise ValueError("Kilitli tahminlerin kareleri seçilmiş test kareleriyle eşleşmiyor.")
 
     cv2.setNumThreads(lock["opencv_threads"])
