@@ -10,6 +10,12 @@ Sayısal Görüntü İşleme ara sınav projesi. Floresan mikroskop görüntüle
 
 Kareleri seçen kodu tek başına çalıştırmak için `python frame_selection.py` kullanılabilir. Seed, öğrenci numarasının son beş hanesine 2026 eklenerek hesaplandı (`09006 + 2026 = 11032`). Sekans 01'den 10 geliştirme ve 5 doğrulama karesi, Sekans 02'den üç ardışık beşli test bloğu seçildi. Beş karelik boşluk, iki uç kare arasında kalan beş kare olarak uygulandı.
 
+## Nihai pipeline
+
+E67 sırasıyla CLAHE (clip limit 2,0, 8×8 tile), Gaussian 5×5, adaptif Gaussian eşik (151×151, C = −8) ve 5×5 eliptik closing uygular. Son maskede 8 komşulukla etiketlenen en az 50 piksel² alanlı bileşenleri sayar.
+
+Test değerlendirmesinden önce `python evaluation.py` ile yayımlanmış kilit ve 15 karenin iki sayımı doğrulanabilir. Bu kontrol yalnız ham test görüntülerini okur.
+
 ## Çıktılar
 
 - `selected_frames.csv` — 30 karenin dosya adı, indeksi, grubu, test bloğu ve seed.
