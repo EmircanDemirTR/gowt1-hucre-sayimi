@@ -1,31 +1,6 @@
 [
   {
-    "experiment_id": "E47",
-    "intensity": "original",
-    "stretch_percentiles": [
-      1,
-      99.9
-    ],
-    "clahe_clip": 2.0,
-    "clahe_grid": [
-      8,
-      8
-    ],
-    "filter_name": "median",
-    "filter_size": 3,
-    "segmentation": "otsu",
-    "fixed_threshold": null,
-    "adaptive_block": 101,
-    "adaptive_c": -4,
-    "morphology": [
-      "dilation"
-    ],
-    "morph_size": 3,
-    "min_area": 50,
-    "watershed_spacing": 0
-  },
-  {
-    "experiment_id": "E24",
+    "experiment_id": "E92",
     "intensity": "original",
     "stretch_percentiles": [
       1,
@@ -39,7 +14,7 @@
     "filter_name": "gaussian",
     "filter_size": 5,
     "segmentation": "fixed",
-    "fixed_threshold": 11,
+    "fixed_threshold": 8,
     "adaptive_block": 101,
     "adaptive_c": -4,
     "morphology": [],
@@ -48,7 +23,7 @@
     "watershed_spacing": 0
   },
   {
-    "experiment_id": "E45",
+    "experiment_id": "E67",
     "intensity": "clahe",
     "stretch_percentiles": [
       1,
@@ -65,6 +40,31 @@
     "fixed_threshold": null,
     "adaptive_block": 151,
     "adaptive_c": -8,
+    "morphology": [
+      "closing"
+    ],
+    "morph_size": 5,
+    "min_area": 50,
+    "watershed_spacing": 0
+  },
+  {
+    "experiment_id": "E29",
+    "intensity": "original",
+    "stretch_percentiles": [
+      1,
+      99.9
+    ],
+    "clahe_clip": 2.0,
+    "clahe_grid": [
+      8,
+      8
+    ],
+    "filter_name": "gaussian",
+    "filter_size": 5,
+    "segmentation": "adaptive",
+    "fixed_threshold": null,
+    "adaptive_block": 151,
+    "adaptive_c": -5,
     "morphology": [],
     "morph_size": 0,
     "min_area": 50,
