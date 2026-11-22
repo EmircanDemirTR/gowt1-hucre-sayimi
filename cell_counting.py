@@ -69,19 +69,27 @@ def marker_overlap(markers: np.ndarray, components: np.ndarray) -> MarkerOverlap
     )
 
 
-def otsu_components(image: np.ndarray) -> BaselineResult:
+def otsu_mask(image: np.ndarray) -> tuple[float, np.ndarray]:
     threshold, binary = cv2.threshold(image, 0, 255, cv2.THRESH_BINARY | cv2.THRESH_OTSU)
-    mask = binary.astype(np.uint8, copy=False)
+    return threshold, binary.astype(np.uint8, copy=False)
+
+
+def otsu_components(image: np.ndarray) -> BaselineResult:
+    threshold, mask = otsu_mask(image)
     number_of_labels, labels = cv2.connectedComponents(mask, connectivity=8)
     return BaselineResult(threshold, mask, labels, number_of_labels - 1)
 
 
-def otsu_baseline(image: np.ndarray) -> BaselineResult:
-    raw = otsu_components(image)
-    keep = np.bincount(raw.labels.ravel()) >= BASELINE_MIN_AREA
+def keep_components(labels: np.ndarray, min_area: int) -> tuple[np.ndarray, int]:
+    keep = np.bincount(labels.ravel()) >= min_area
     keep[0] = False
     new_ids = np.cumsum(keep, dtype=np.int32)
     new_ids[~keep] = 0
-    labels = new_ids[raw.labels]
+    return new_ids[labels], int(keep.sum())
+
+
+def otsu_baseline(image: np.ndarray) -> BaselineResult:
+    raw = otsu_components(image)
+    labels, count = keep_components(raw.labels, BASELINE_MIN_AREA)
     mask = (labels > 0).astype(np.uint8) * 255
-    return BaselineResult(raw.threshold, mask, labels, int(keep.sum()))
+    return BaselineResult(raw.threshold, mask, labels, count)
