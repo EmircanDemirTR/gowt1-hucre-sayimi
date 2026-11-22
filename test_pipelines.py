@@ -4,6 +4,8 @@ from dataclasses import replace
 import numpy as np
 
 from cell_counting import otsu_baseline
+from development_experiments import Sample, fixed_threshold_sweep, run_development
+from frame_selection import SelectedFrame
 from pipelines import Pipeline, run_pipeline
 
 
@@ -34,6 +36,22 @@ class PipelineTests(unittest.TestCase):
         result = run_pipeline(image, config)
         self.assertEqual(result.count, 1)
         self.assertTrue(np.all(result.labels == 1))
+
+    def test_fixed_sweep_skips_equivalent_thresholds(self):
+        image = np.zeros((30, 30), dtype=np.uint8)
+        image[2:10, 2:10] = 8
+        image[19:27, 19:27] = 30
+        frame = SelectedFrame("development", "01", 1, "t001.tif", None, 11032)
+        sample = Sample(frame, image, image > 8, 1)
+        sweep = fixed_threshold_sweep([sample], Pipeline())
+        self.assertEqual([row["threshold"] for row in sweep], [0, 8, 30])
+        self.assertEqual([row["mae"] for row in sweep], [1.0, 0.0, 1.0])
+
+    def test_experiment_runner_rejects_holdout_samples(self):
+        frame = SelectedFrame("validation", "01", 9, "t009.tif", None, 11032)
+        image = np.zeros((10, 10), dtype=np.uint8)
+        with self.assertRaisesRegex(ValueError, "geliştirme kareleri"):
+            run_development([Sample(frame, image, image, 0)])
 
 
 if __name__ == "__main__":
