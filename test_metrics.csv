@@ -1,0 +1,3 @@
+method,experiment_id,mae,rmse,bias,exact_count_accuracy,mean_processing_ms
+baseline,E03,5.9333,6.245,-5.9333,0,15.5443
+final,E67,3.6667,4.9193,3.1333,0.0667,63.9873
