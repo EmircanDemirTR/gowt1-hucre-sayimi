@@ -6,7 +6,7 @@ Sayısal Görüntü İşleme ara sınav projesi. Floresan mikroskop görüntüle
 
 1. [CTC eğitim arşivini](https://data.celltrackingchallenge.net/training-datasets/Fluo-N2DH-GOWT1.zip) açıp `Fluo-N2DH-GOWT1/` klasörünü `main.ipynb` ile aynı dizine yerleştir.
 2. Python 3.12 sanal ortamını etkinleştir ve `python -m pip install -r requirements.txt` çalıştır.
-3. `python -m jupyterlab` ile [main.ipynb](main.ipynb), [development.ipynb](development.ipynb) ve [validation.ipynb](validation.ipynb) sırasını izle. Son notebook beş doğrulama karesini karşılaştırır ve test tahminlerini kilitler.
+3. `python -m jupyterlab` ile [main.ipynb](main.ipynb), [development.ipynb](development.ipynb), [validation.ipynb](validation.ipynb) ve [test_evaluation.ipynb](test_evaluation.ipynb) sırasını izle. Doğrulama notebook'u üç adayı karşılaştırır. Test notebook'u yayımlanmış kilidi ve sayımları doğruladıktan sonra TRA referanslarını okur.
 
 Kareleri seçen kodu tek başına çalıştırmak için `python frame_selection.py` kullanılabilir. Seed, öğrenci numarasının son beş hanesine 2026 eklenerek hesaplandı (`09006 + 2026 = 11032`). Sekans 01'den 10 geliştirme ve 5 doğrulama karesi, Sekans 02'den üç ardışık beşli test bloğu seçildi. Beş karelik boşluk, iki uç kare arasında kalan beş kare olarak uygulandı.
 
@@ -28,8 +28,10 @@ Test değerlendirmesinden önce `python evaluation.py` ile yayımlanmış kilit 
 - `validation_results.csv` — üç adayın doğrulama MAE, RMSE ve işlem süreleriyle nihai seçim.
 - `final_pipeline.json` — seçilen yöntemin ve E03 baseline'ın kilitli ayarları, ilgili dosyaların SHA-256 özetleri.
 - `test_predictions_locked.csv` — 15 test karesinin iki yöntemle sayım tahminleri ve işlem süreleri.
+- `test_results.csv` — 15 test karesinin gerçek sayıları, kilitli tahminleri ve mutlak hataları.
+- `test_metrics.csv` — E03 ve E67 için MAE, RMSE, bias, tam doğru sayım oranı (0–1) ve ortalama işlem süresi.
 - `outputs/` — yerel görseller, baseline alan denemeleri ve ölçülen ortalama işlem süreleri.
 
-Test referansları, nihai pipeline ve test tahminleri GitHub'a ayrı bir commit ile kaydedildikten sonra açılacak.
+Test referansları, nihai pipeline ve iki yöntemin tahminleri GitHub'a `2b75459` commit'i ile kaydedildikten sonra açıldı. Test notebook'u üç ayrı zaman grafiğini (`test_blok_1.png`–`test_blok_3.png`), bunların ortak görünümünü (`test_zamansal_bloklar.png`) ve örnek sayım görsellerini (`test_sayim_ornekleri.png`) `outputs/` dizinine yazar.
 
 Veri kaynağı [Cell Tracking Challenge](https://celltrackingchallenge.net/2d-datasets/). Veri setinin tanımı için [Maška vd., Nature Methods, 2023](https://doi.org/10.1038/s41592-023-01879-y).
