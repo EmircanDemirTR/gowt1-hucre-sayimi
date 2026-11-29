@@ -1,17 +1,19 @@
-"""Etiketleri açmadan yayımlanmış test kilidini ve sayımları doğrular."""
+"""Kilitli tahminleri doğrular ve bağımsız test sonuçlarını hesaplar."""
 
 import csv
 import hashlib
 import io
 import json
 from pathlib import Path
+from statistics import mean
 
 import cv2
 
-from cell_counting import read_grayscale
+from cell_counting import positive_ids, read_grayscale
+from development_experiments import error_metrics
 from frame_selection import DATA_DIR, select_frames
 from pipelines import Pipeline, run_pipeline
-from validation import FINAL_PIPELINE, LOCKED_PREDICTIONS, LOCK_INPUTS, PREDICTION_FIELDS
+from validation import FINAL_PIPELINE, LOCKED_PREDICTIONS, LOCK_INPUTS, PREDICTION_FIELDS, csv_bytes
 
 LOCK_COMMIT = "2b75459271584a2128df328051dec2b449d61082"
 LOCK_SHA256 = {
@@ -52,6 +54,47 @@ def verify_test_lock(data_dir: Path = DATA_DIR) -> tuple[dict, list[dict]]:
         if actual != (int(row["baseline_count"]), int(row["final_count"])):
             raise ValueError(f"{frame.filename} için yeniden üretilen sayımlar kilitli kayıtla eşleşmiyor.")
     return lock, rows
+
+
+def read_test_reference(data_dir: Path, frame: int, image_shape: tuple[int, ...]):
+    path = data_dir / "02_GT" / "TRA" / f"man_track{frame:03d}.tif"
+    labels = read_grayscale(path)
+    if labels.shape != image_shape:
+        raise ValueError(f"Görüntü ve takip etiketi boyutları uyuşmuyor: {path}")
+    return labels
+
+
+def evaluate_test(data_dir: Path = DATA_DIR) -> tuple[dict, list[dict], list[dict]]:
+    lock, predictions = verify_test_lock(data_dir)
+    results = []
+    for prediction in predictions:
+        frame = int(prediction["frame"])
+        image = read_grayscale(data_dir / prediction["sequence"] / prediction["filename"])
+        reference = len(positive_ids(read_test_reference(data_dir, frame, image.shape)))
+        baseline, final = int(prediction["baseline_count"]), int(prediction["final_count"])
+        results.append({
+            "sequence": prediction["sequence"], "frame": frame,
+            "filename": prediction["filename"], "test_block": int(prediction["test_block"]),
+            "reference_count": reference, "baseline_count": baseline, "final_count": final,
+            "baseline_abs_error": abs(baseline - reference), "final_abs_error": abs(final - reference),
+            "baseline_processing_ms": float(prediction["baseline_processing_ms"]),
+            "final_processing_ms": float(prediction["final_processing_ms"]),
+        })
+
+    metrics = []
+    for method, experiment in [("baseline", "baseline_experiment_id"), ("final", "experiment_id")]:
+        errors = [row[f"{method}_count"] - row["reference_count"] for row in results]
+        metrics.append({
+            "method": method, "experiment_id": lock[experiment], **error_metrics(errors),
+            "exact_count_accuracy": round(mean(error == 0 for error in errors), 4),
+            "mean_processing_ms": round(mean(row[f"{method}_processing_ms"] for row in results), 4),
+        })
+    return lock, results, metrics
+
+
+def write_test_results(results: list[dict], metrics: list[dict]) -> None:
+    Path("test_results.csv").write_bytes(csv_bytes(results))
+    Path("test_metrics.csv").write_bytes(csv_bytes(metrics))
 
 
 if __name__ == "__main__":
