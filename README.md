@@ -2,6 +2,8 @@
 
 Sayısal Görüntü İşleme ara sınav projesi. Floresan mikroskop görüntülerindeki çekirdekleri klasik yöntemlerle ayırıp kare başına sayıyorum.
 
+**Teknik rapor:** [Goruntu_Isleme_Teknik_Rapor_Emircan_Demir.pdf](rapor/Goruntu_Isleme_Teknik_Rapor_Emircan_Demir.pdf). STIX'e yüklenen PDF ile aynı dosya.
+
 ## Çalıştırma
 
 1. [CTC eğitim arşivini](https://data.celltrackingchallenge.net/training-datasets/Fluo-N2DH-GOWT1.zip) açıp `Fluo-N2DH-GOWT1/` klasörünü `main.ipynb` ile aynı dizine yerleştir.
@@ -27,7 +29,7 @@ Test değerlendirmesinden önce `python evaluation.py` ile yayımlanmış kilit 
 | Bağımsız test | `test_evaluation.ipynb` | `evaluation.py` |
 
 - `tests/` dört birim testi dosyası.
-- `rapor/` teknik raporu üreten iki betik ve raporun ek gereksinimi.
+- `rapor/` teknik rapor PDF'i, onu üreten iki betik ve raporun ek gereksinimi.
 
 Kod ve sonuç dosyaları kökte duruyor. `final_pipeline.json`, kilit anındaki beş kod dosyasının, `requirements.txt`'nin ve üç girdi dosyasının SHA-256 özetlerini tutuyor. `evaluation.py` bu dosyaları kökte arıyor. Bu nedenle `2b75459` kilidine giren dosyalar taşınmadı ve değiştirilmedi.
 
@@ -51,7 +53,7 @@ Test referansları, nihai pipeline ve iki yöntemin tahminleri GitHub'a `2b75459
 
 ## Teknik rapor
 
-Rapor PDF'i STIX üzerinden teslim edilir. Şekiller veri seti görüntüsü içerdiği için PDF ve görseller depoda yok. Dört notebook çalıştırıldıktan sonra aynı PDF şu komutlarla `outputs/` klasöründe üretilir:
+Rapor PDF'i `rapor/` klasöründe duruyor ve STIX üzerinden de teslim edilir. Dört notebook çalıştırıldıktan sonra aynı PDF şu komutlarla `outputs/` klasöründe yeniden üretilir:
 
 ```
 python -m pip install -r rapor/requirements.txt
