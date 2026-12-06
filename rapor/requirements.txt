@@ -1,0 +1,3 @@
+-r ../requirements.txt
+# Pillow 12.3.0 ile uyumlu en yeni sürüm; 5.1.1 ve sonrası Pillow 13 istiyor.
+reportlab==5.1.0
